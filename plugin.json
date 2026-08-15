@@ -1,0 +1,135 @@
+{
+  "id": "steam_server_monitor",
+  "name": "Unturned 服务器监控",
+  "version": "1.6.2",
+  "description": "通过 Steam A2S 近实时监控 Unturned 服务器，支持每群提醒时段、关注玩家进出提醒，以及白名单玩家同服时的高优先级特别提醒。",
+  "entrypoint": "plugin.py",
+  "author": "ST23333",
+  "min_app_version": "1.1.0",
+  "default_enabled": false,
+  "permissions": ["message.send.text", "scheduler.interval", "state.persist"],
+  "hooks": ["on_startup", "on_shutdown", "on_user_message"],
+  "settings_schema": {
+    "type": "object",
+    "properties": {
+      "servers": {
+        "type": "string",
+        "title": "服务器列表",
+        "description": "每行格式：名称|地址|Steam Query UDP 端口。",
+        "format": "textarea",
+        "default": ""
+      },
+      "bot_qq": {
+        "type": "string",
+        "title": "机器人 QQ",
+        "description": "当前登录 NapCat 的 QQ 号。",
+        "default": ""
+      },
+      "notification_target_type": {
+        "type": "string",
+        "title": "默认通知目标类型",
+        "description": "保留一个接收全部服务器事件的默认目标。",
+        "enum": ["private", "group"],
+        "enum_names": ["QQ 私聊", "QQ 群聊"],
+        "default": "private"
+      },
+      "notification_target_id": {
+        "type": "string",
+        "title": "默认通知目标号码",
+        "description": "私聊时填对方 QQ 号；群聊时填群号。",
+        "default": ""
+      },
+      "notify_default_target": {
+        "type": "boolean",
+        "title": "同时发送到默认目标",
+        "description": "开启时，默认目标接收全部服务器事件；关闭后只向下方绑定的群发送。",
+        "default": true
+      },
+      "group_whitelist": {
+        "type": "string",
+        "title": "群聊白名单",
+        "description": "填写允许查询和接收分组通知的群号，每行一个，也可用逗号分隔。",
+        "format": "textarea",
+        "default": ""
+      },
+      "group_server_routes": {
+        "type": "string",
+        "title": "群服务器绑定",
+        "description": "每行格式：群号|服务器名称。一个群绑定多服时重复填写多行；服务器名称填 * 表示全部。群号必须已加入白名单。",
+        "format": "textarea",
+        "default": ""
+      },
+      "manual_query_only_groups": {
+        "type": "string",
+        "title": "仅手动查询群",
+        "description": "这些群不接收离线、恢复、人数或玩家变化的自动播报，但仍可发送 /服务器 查询。群号必须同时加入白名单并绑定服务器。",
+        "format": "textarea",
+        "default": ""
+      },
+      "join_leave_only_groups": {
+        "type": "string",
+        "title": "仅玩家进出播报群",
+        "description": "这些群只自动接收玩家进入和退出，不接收监控启动、离线、恢复或单纯人数变化。群号必须同时加入白名单并绑定服务器；若也在仅手动查询群中，则仅手动查询优先。",
+        "format": "textarea",
+        "default": ""
+      },
+      "group_notification_windows": {
+        "type": "string",
+        "title": "群自动提醒时间段",
+        "description": "每行格式：群号|HH:MM-HH:MM。时间段外暂停该群全部自动消息，包括关注玩家特别提醒；斜杠查询不受影响。支持跨午夜，同群可填写多行；未填写的群全天启用。",
+        "format": "textarea",
+        "default": ""
+      },
+      "watch_admin_user_ids": {
+        "type": "string",
+        "title": "关注/白名单管理员 QQ",
+        "description": "允许修改关注玩家和白名单玩家的 QQ 号，每行一个，也可用逗号分隔。用于 OneBot 未提供群身份时的明确授权。",
+        "format": "textarea",
+        "default": ""
+      },
+      "check_interval_seconds": {
+        "type": "integer",
+        "title": "检查间隔（秒，最低 1 秒）",
+        "description": "A2S 没有推送事件；设为 1 秒可近实时发现玩家进入和退出。",
+        "default": 1,
+        "minimum": 1,
+        "maximum": 3600
+      },
+      "query_timeout_seconds": {
+        "type": "number",
+        "title": "单次查询超时（秒）",
+        "default": 4,
+        "minimum": 1,
+        "maximum": 15
+      },
+      "offline_failure_threshold": {
+        "type": "integer",
+        "title": "离线确认次数",
+        "description": "连续失败达到该次数后才通知离线，避免网络抖动误报。",
+        "default": 3,
+        "minimum": 1,
+        "maximum": 10
+      },
+      "notify_initial_status": {
+        "type": "boolean",
+        "title": "首次检查发送状态",
+        "default": true
+      },
+      "notify_population_changes": {
+        "type": "boolean",
+        "title": "通知人数变化",
+        "default": true
+      },
+      "notify_player_changes": {
+        "type": "boolean",
+        "title": "通知玩家进出",
+        "default": true
+      },
+      "command": {
+        "type": "string",
+        "title": "即时查询命令",
+        "default": "/服务器"
+      }
+    }
+  }
+}
